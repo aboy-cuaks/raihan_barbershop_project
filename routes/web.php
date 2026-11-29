@@ -8,6 +8,7 @@ use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\KategoriLayananController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,8 +40,8 @@ Route::get('/elements', [HomeController::class, 'elements'])
 Route::post('/contact/send', [QuestionController::class, 'store'])
     ->name('question.store');
 
-// LOGIN & REGISTER
-Route::view('/auth', 'guest.auth')
+// LOGIN, REGISTER, LOGOUT
+Route::get('/auth', [LoginController::class, 'index'])
     ->name('guest.auth');
 
 Route::post('/auth', [LoginController::class, 'authenticate'])
@@ -52,22 +53,41 @@ Route::view('/register', 'guest.register')
 Route::post('/register', [LoginController::class, 'register'])
     ->name('guest.register.store');
 
-// ADMIN
-Route::get('/admin', [DashboardController::class, 'index'])
-    ->name('admin.dashboard');
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('checkislogin')
+    ->name('guest.logout');
+    
+// LUPA PASSWORD
+Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+    ->name('password.request');
 
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+    ->name('password.email');
+
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+    ->name('password.update');
+
+// ADMIN (hanya role Admin)
 Route::redirect('/dashboard', '/admin')
     ->name('dashboard.index');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('pelanggan', PelangganController::class);
-    Route::resource('layanan', LayananController::class);
-    Route::resource('kategori-layanan', KategoriLayananController::class)
-        ->except(['show']);
-    Route::resource('barber', BarberController::class);
-    Route::resource('user', UserController::class)
-        ->except(['show']);
+Route::middleware(['checkislogin', 'checkrole:Admin'])->group(function () {
+    Route::get('/admin', [DashboardController::class, 'index'])
+        ->name('admin.dashboard');
 
-    Route::get('/pertanyaan', [QuestionController::class, 'index'])
-        ->name('pertanyaan.index');
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('pelanggan', PelangganController::class);
+        Route::resource('layanan', LayananController::class);
+        Route::resource('kategori-layanan', KategoriLayananController::class)
+            ->except(['show']);
+        Route::resource('barber', BarberController::class);
+        Route::resource('user', UserController::class)
+            ->except(['show']);
+
+        Route::get('/pertanyaan', [QuestionController::class, 'index'])
+            ->name('pertanyaan.index');
+    });
 });
