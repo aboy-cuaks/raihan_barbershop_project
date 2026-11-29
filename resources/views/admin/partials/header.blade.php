@@ -24,9 +24,13 @@
             <button class="profile-button" type="button" id="profileButton" aria-label="Menu profil"><span
                     class="avatar avatar-small">FM</span></button>
             <div class="profile-menu" id="profileMenu" hidden>
-                <div class="profile-heading"><strong>Administrator</strong><span>FM Barbershop</span></div><a
+                <div class="profile-heading"><strong>{{ Auth::user()->name }}</strong><span>{{ Auth::user()->role }}</span>@if (session('last_login'))<span>Login terakhir: {{ session('last_login') }}</span>@endif</div><a
                     href="{{ route('admin.dashboard') }}">Dashboard</a><a href="{{ route('guest.home') }}"
                     target="_blank" rel="noopener">Lihat Guest</a>
+                <form method="POST" action="{{ route('guest.logout') }}">
+                    @csrf
+                    <button type="submit">Logout</button>
+                </form>
             </div>
         </div>
     </div>

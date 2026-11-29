@@ -42,11 +42,15 @@
     </nav>
     <div class="sidebar-user">
         <div class="avatar">FM</div>
-        <div class="user-info"><strong>Administrator</strong><span>FM Barbershop</span></div>
+        <div class="user-info"><strong>{{ Auth::user()->name }}</strong><span>{{ Auth::user()->role }}</span></div>
         <button class="user-menu-btn" type="button" id="userMenuButton" aria-label="Menu administrator">⋮</button>
         <div class="user-menu" id="userMenu" hidden>
             <a href="{{ route('guest.home') }}" target="_blank" rel="noopener">Buka halaman Guest</a>
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <form method="POST" action="{{ route('guest.logout') }}">
+                @csrf
+                <button type="submit">Logout</button>
+            </form>
         </div>
     </div>
 </aside>
