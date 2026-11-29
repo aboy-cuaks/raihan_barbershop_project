@@ -46,6 +46,7 @@
                         <tr>
                             <th>Nama</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -55,6 +56,7 @@
                             <tr>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
+                                <td>{{ $user->role }}</td>
                                 <td>
                                     <div class="table-actions">
                                         <a href="{{ route('admin.user.edit', $user->id) }}" class="btn btn-small btn-outline">

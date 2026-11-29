@@ -29,6 +29,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in(['Admin', 'Pelanggan'])],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -58,6 +59,7 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in(['Admin', 'Pelanggan'])],
         ]);
 
         if ($request->filled('password')) {

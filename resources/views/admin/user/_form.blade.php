@@ -59,6 +59,29 @@
             </div>
 
             <div class="field">
+                <label for="role">Role *</label>
+
+                <select
+                    class="form-control"
+                    id="role"
+                    name="role"
+                    required
+                >
+                    <option value="">Pilih role</option>
+
+                    @foreach (['Admin', 'Pelanggan'] as $role)
+                        <option value="{{ $role }}" @selected(old('role', $user->role ?? '') === $role)>
+                            {{ $role }}
+                        </option>
+                    @endforeach
+                </select>
+
+                @error('role')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="field">
                 <label for="password">
                     {{ isset($user) ? 'Password Baru' : 'Password' }}
                     @unless (isset($user))
