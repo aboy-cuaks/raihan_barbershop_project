@@ -7,8 +7,8 @@
         <div class="container" style="max-width: 600px; margin-top: 60px;">
             <div class="section-tittle text-center mb-40">
                 <span>FM Barbershop</span>
-                <h2>Login Admin</h2>
-                <p>Masukkan username dan password Anda.</p>
+                <h2>Login</h2>
+                <p>Masukkan email dan password Anda.</p>
             </div>
 
             @if (session('success'))
@@ -35,8 +35,8 @@
                 @csrf
 
                 <div class="form-group mb-3">
-                    <label for="username">Username</label>
-                    <input type="text" class="form-control" id="username" name="username" value="{{ old('username') }}"
+                    <label for="email">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}"
                         required>
                 </div>
 
@@ -52,6 +52,10 @@
                 <a href="{{ route('guest.register') }}" class="btn btn-secondary">
                     Register
                 </a>
+
+                <div class="mt-3">
+                    <a href="{{ route('password.request') }}" style="color: #d19f68;">Lupa password?</a>
+                </div>
             </form>
         </div>
     </section>

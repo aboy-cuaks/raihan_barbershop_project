@@ -3,28 +3,41 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
+    public function index()
+    {
+        if (Auth::check()) {
+            return $this->redirectByRole();
+        }
+
+        return view('guest.auth');
+    }
+
     public function authenticate(Request $request)
     {
-        $validated = $request->validate([
-            'username' => 'required|string|max:255',
+        $credentials = $request->validate([
+            'email' => 'required|email',
             'password' => 'required|string',
         ]);
 
-        // Sesuai instruksi quiz: username dan password sama.
-        if ($validated['username'] === $validated['password']) {
-            session(['is_admin_logged_in' => true]);
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
-            return redirect()->route('admin.dashboard');
+            session(['last_login' => now()]);
+
+            return $this->redirectByRole()
+                ->with('success', 'Login berhasil!');
         }
 
         return back()
-            ->withInput($request->only('username'))
-            ->with('error', 'Username atau password salah.');
+            ->withInput($request->only('email'))
+            ->with('error', 'Email atau password salah.');
     }
 
     public function register(Request $request)
@@ -39,10 +52,30 @@ class LoginController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'Pelanggan',
         ]);
 
         return redirect()
             ->route('guest.auth')
             ->with('success', 'Registrasi berhasil. Silakan login.');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('guest.auth');
+    }
+
+    private function redirectByRole(): RedirectResponse
+    {
+        if (Auth::user()->role === 'Admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('guest.home');
     }
 }

@@ -35,12 +35,24 @@
                                         <li>
                                             <a href="{{ route('guest.contact') }}">Kontak</a>
                                         </li>
-                                        <li>
-                                            <a href="{{ route('guest.auth') }}">Login</a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ route('guest.register') }}">Register</a>
-                                        </li>
+                                        @if (Auth::check())
+                                            <li>
+                                                <span class="nav-user">{{ Auth::user()->name }} ({{ Auth::user()->role }})</span>
+                                            </li>
+                                            <li>
+                                                <form method="POST" action="{{ route('guest.logout') }}">
+                                                    @csrf
+                                                    <button type="submit" class="nav-logout">Logout</button>
+                                                </form>
+                                            </li>
+                                        @else
+                                            <li>
+                                                <a href="{{ route('guest.auth') }}">Login</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('guest.register') }}">Register</a>
+                                            </li>
+                                        @endif
                                     </ul>
                                 </nav>
                             </div>

@@ -25,3 +25,37 @@
     .fm-logo-header { width: 115px; }
     .fm-logo-footer { width: 105px; }
 }
+
+/* Menu user yang sedang login (nama, role, logout) */
+.header-area .main-header .main-menu ul li form { margin: 0; }
+.header-area .main-header .main-menu ul li .nav-user,
+.header-area .main-header .main-menu ul li .nav-logout {
+    display: block;
+    padding: 39px 25px;
+    font-family: "Open Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    text-transform: capitalize;
+}
+.header-area .main-header .main-menu ul li .nav-user { color: #d19f68; }
+.header-area .main-header .main-menu ul li .nav-logout {
+    background: none;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+    transition: .3s;
+}
+.header-area .main-header .main-menu ul li .nav-logout:hover { color: #d19f68; }
+.header-sticky.sticky-bar.sticky .main-menu ul li .nav-user,
+.header-sticky.sticky-bar.sticky .main-menu ul li .nav-logout { padding: 20px 20px; }
+.mobile_menu .slicknav_nav .nav-user,
+.mobile_menu .slicknav_nav .nav-logout {
+    display: block;
+    padding: 7px 10px;
+    font-size: 15px;
+    font-family: "Open Sans", sans-serif;
+    background: none;
+    border: 0;
+    color: #fff;
+}
+.mobile_menu .slicknav_nav .nav-user { color: #d19f68; }
