@@ -951,6 +951,18 @@ html[data-theme="dark"] .bar, html[data-theme="dark"] .mini-bars span {
     outline: none
 }
 
+.table-search select {
+    min-width: 170px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    outline: none
+}
+
 .table-wrap {
     width: 100%;
     overflow-x: auto
@@ -1240,7 +1252,8 @@ html[data-theme="dark"] .bar, html[data-theme="dark"] .mini-bars span {
         flex-direction: column
     }
 
-    .table-search input {
+    .table-search input,
+    .table-search select {
         min-width: 0;
         flex: 1
     }

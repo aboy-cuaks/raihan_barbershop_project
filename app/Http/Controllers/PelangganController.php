@@ -12,21 +12,16 @@ class PelangganController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Pelanggan::query();
         $search = trim((string) $request->query('search', ''));
+        $gender = (string) $request->query('gender', '');
 
-        if ($search !== '') {
-            $query->where(function ($builder) use ($search) {
-                $builder->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
+        $dataPelanggan = Pelanggan::filter($request)
+            ->search($request)
+            ->orderByDesc('created_at')
+            ->paginate(10)
+            ->withQueryString();
 
-        $dataPelanggan = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
-
-        return view('admin.pelanggan.index', compact('dataPelanggan', 'search'));
+        return view('admin.pelanggan.index', compact('dataPelanggan', 'search', 'gender'));
     }
 
     public function create(): View

@@ -18,17 +18,22 @@
                 <h2>Daftar Pelanggan</h2>
                 <p>{{ $dataPelanggan->total() }} data pelanggan</p>
             </div>
-            <form action="{{ route('admin.pelanggan.index') }}" method="GET" class="table-search"><input type="search"
+            <form action="{{ route('admin.pelanggan.index') }}" method="GET" class="table-search"><select name="gender"
+                    onchange="this.form.submit()">
+                    <option value="">Semua jenis kelamin</option>
+                    <option value="Male" @selected($gender === 'Male')>Laki-laki</option>
+                    <option value="Female" @selected($gender === 'Female')>Perempuan</option>
+                </select><input type="search"
                     name="search" value="{{ $search }}" placeholder="Cari nama, email, telepon..."><button
                     type="submit" class="btn btn-outline">Cari</button>
-                @if ($search !== '')
+                @if ($search !== '' || $gender !== '')
                     <a href="{{ route('admin.pelanggan.index') }}" class="btn btn-outline">Reset</a>
                 @endif
             </form>
         </div>
         @if ($dataPelanggan->isEmpty())
             <div class="empty-state">
-                {{ $search !== '' ? 'Data pelanggan tidak ditemukan.' : 'Belum ada data pelanggan. Klik Tambah Pelanggan untuk mengisi data.' }}
+                {{ $search !== '' || $gender !== '' ? 'Data pelanggan tidak ditemukan.' : 'Belum ada data pelanggan. Klik Tambah Pelanggan untuk mengisi data.' }}
             </div>
         @else
             <div class="table-wrap">
