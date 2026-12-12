@@ -56,7 +56,7 @@ Route::post('/register', [LoginController::class, 'register'])
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('checkislogin')
     ->name('guest.logout');
-    
+
 // LUPA PASSWORD
 Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
     ->name('password.request');
@@ -91,3 +91,10 @@ Route::middleware(['checkislogin', 'checkrole:Admin'])->group(function () {
             ->name('pertanyaan.index');
     });
 });
+
+// LOGIN GOOGLE
+Route::get('/auth/redirect-google', [LoginController::class, 'redirectToGoogle'])
+    ->name('redirect.google');
+
+Route::get('/google/callback', [LoginController::class, 'handleGoogleCallback'])
+    ->name('google.callback');

@@ -7,6 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class LoginController extends Controller
 {
@@ -68,6 +70,46 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('guest.auth');
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        try {
+            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+            $driver = Socialite::driver('google');
+
+            $googleUser = $driver->user();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('guest.auth')
+                ->with('error', 'Login Google gagal. Silakan coba lagi.');
+        }
+
+        // Cari user berdasarkan email, kalau belum ada dibuatkan
+        $user = User::firstOrCreate(
+            ['email' => $googleUser->getEmail()],
+            [
+                'name' => $googleUser->getName() ?? $googleUser->getEmail(),
+                'password' => Hash::make(Str::random(32)),
+                'role' => 'Pelanggan',
+            ]
+        );
+
+        Auth::login($user);
+
+        $request->session()->regenerate();
+
+        session(['last_login' => now()]);
+
+        return $this->redirectByRole()
+            ->with('success', 'Login berhasil!');
     }
 
     private function redirectByRole(): RedirectResponse

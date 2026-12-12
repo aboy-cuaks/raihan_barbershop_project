@@ -36,8 +36,7 @@
 
                 <div class="form-group mb-3">
                     <label for="email">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}"
-                        required>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" required>
                 </div>
 
                 <div class="form-group mb-3">
@@ -51,6 +50,12 @@
 
                 <a href="{{ route('guest.register') }}" class="btn btn-secondary">
                     Register
+                </a>
+
+                <h1></h1>
+                {{-- Login Google --}}
+                <a href="{{ route('redirect.google') }}" class="btn btn-secondary w-100 d-block mt-3">
+                    Login with Google
                 </a>
 
                 <div class="mt-3">
