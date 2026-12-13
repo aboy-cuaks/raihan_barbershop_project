@@ -6,6 +6,8 @@ use App\Models\Pertanyaan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Notifications\ContactConfirmation;
+use Illuminate\Support\Facades\Notification;
 
 class QuestionController extends Controller
 {
@@ -35,7 +37,15 @@ class QuestionController extends Controller
             'pertanyaan.max' => 'Pesan maksimal 300 karakter.',
         ]);
 
-        Pertanyaan::create($validated);
+        $pertanyaan = Pertanyaan::create($validated);
+
+        // 2. Baru kirim email konfirmasi
+        try {
+            Notification::route('mail', [$pertanyaan->email => $pertanyaan->nama])
+                ->notify(new ContactConfirmation($pertanyaan));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         return redirect()->back()->with('success', 'Terima kasih. Pesan kamu berhasil dikirim ke FM Barbershop.');
     }
