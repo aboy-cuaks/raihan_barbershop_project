@@ -49,6 +49,13 @@
                     Register
                 </button>
 
+                {{-- Regis Google --}}
+                <a href="{{ route('redirect.google') }}" class="btn btn-secondary w-100 d-block mt-3">
+                    Register with Google
+                </a>
+
+                <h1></h1>
+
                 <a href="{{ route('guest.auth') }}" class="btn btn-secondary">
                     Kembali ke Login
                 </a>

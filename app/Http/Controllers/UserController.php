@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Notifications\WelcomeUser;
 
 class UserController extends Controller
 {
@@ -34,7 +35,8 @@ class UserController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
 
-        User::create($validated);
+        $user = User::create($validated);
+        $user->notify(new WelcomeUser());   
 
         return redirect()
             ->route('admin.user.index')

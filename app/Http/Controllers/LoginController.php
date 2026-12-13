@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use App\Notifications\WelcomeUser;
 
 class LoginController extends Controller
 {
@@ -50,12 +52,14 @@ class LoginController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'Pelanggan',
         ]);
+
+        $user->notify(new WelcomeUser());
 
         return redirect()
             ->route('guest.auth')
@@ -102,6 +106,10 @@ class LoginController extends Controller
             ]
         );
 
+        if ($user->wasRecentlyCreated) {
+            $user->notify(new WelcomeUser());
+        }
+
         Auth::login($user);
 
         $request->session()->regenerate();
@@ -119,5 +127,13 @@ class LoginController extends Controller
         }
 
         return redirect()->route('guest.home');
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        return (new MailMessage)
+            ->subject('Selamat Datang')
+            ->line('Akun Anda berhasil dibuat. ')
+            ->salutation('Salam, Sistem Management');
     }
 }
