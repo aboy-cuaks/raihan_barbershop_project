@@ -37,7 +37,13 @@
                                         </li>
                                         @if (Auth::check())
                                             <li>
-                                                <span class="nav-user">{{ Auth::user()->name }} ({{ Auth::user()->role }})</span>
+                                                <a href="{{ route('profile.edit') }}" class="nav-user">
+                                                    @if (Auth::user()->photo_url)
+                                                        <img src="{{ Auth::user()->photo_url }}" alt="Foto profil"
+                                                            style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; margin-right: 6px;">
+                                                    @endif
+                                                    {{ Auth::user()->name }} ({{ Auth::user()->role }})
+                                                </a>
                                             </li>
                                             <li>
                                                 <form method="POST" action="{{ route('guest.logout') }}">
