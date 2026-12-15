@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class LayananController extends Controller
 {
+    // Batas jumlah gambar per layanan
+    private const MAX_GAMBAR = 5;
+
     // READ: Menampilkan data layanan menggunakan Query Builder
     public function index(Request $request): View
     {
@@ -45,8 +49,19 @@ class LayananController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // Ambil semua gambar layanan di halaman ini, dikelompokkan per layanan
+        $dataGambar = DB::table('layanan_gambar')
+            ->whereIn(
+                'layanan_id',
+                $dataLayanan->getCollection()->pluck('layanan_id')
+            )
+            ->orderBy('gambar_id')
+            ->get()
+            ->groupBy('layanan_id');
+
         return view('admin.layanan.index', compact(
             'dataLayanan',
+            'dataGambar',
             'search',
             'status'
         ));
@@ -62,12 +77,12 @@ class LayananController extends Controller
         return view('admin.layanan.create', compact('dataKategori'));
     }
 
-    // CREATE: Menyimpan layanan
+    // CREATE: Menyimpan layanan + gambar
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->rules(), $this->messages());
 
-        DB::table('layanan')->insert([
+        $layananId = DB::table('layanan')->insertGetId([
             'kategori_id' => $validated['kategori_id'],
             'nama_layanan' => $validated['nama_layanan'],
             'deskripsi' => $validated['deskripsi'] ?? null,
@@ -77,6 +92,8 @@ class LayananController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        $this->simpanGambar($request, $layananId);
 
         return redirect()
             ->route('admin.layanan.index')
@@ -99,7 +116,12 @@ class LayananController extends Controller
 
         abort_if(!$dataLayanan, 404);
 
-        return view('admin.layanan.show', compact('dataLayanan'));
+        $dataGambar = DB::table('layanan_gambar')
+            ->where('layanan_id', $id)
+            ->orderBy('gambar_id')
+            ->get();
+
+        return view('admin.layanan.show', compact('dataLayanan', 'dataGambar'));
     }
 
     // Menampilkan form edit
@@ -115,13 +137,19 @@ class LayananController extends Controller
             ->orderBy('nama_kategori')
             ->get();
 
+        $dataGambar = DB::table('layanan_gambar')
+            ->where('layanan_id', $id)
+            ->orderBy('gambar_id')
+            ->get();
+
         return view('admin.layanan.edit', compact(
             'dataLayanan',
-            'dataKategori'
+            'dataKategori',
+            'dataGambar'
         ));
     }
 
-    // UPDATE: Memperbarui layanan
+    // UPDATE: Memperbarui layanan + gambar
     public function update(Request $request, string $id): RedirectResponse
     {
         $dataLayanan = DB::table('layanan')
@@ -131,6 +159,29 @@ class LayananController extends Controller
         abort_if(!$dataLayanan, 404);
 
         $validated = $request->validate($this->rules(), $this->messages());
+
+        // Cek total gambar: lama - dihapus + baru tidak boleh melebihi batas
+        $hapusIds = array_map('intval', (array) $request->input('hapus_gambar', []));
+
+        $jumlahLama = DB::table('layanan_gambar')
+            ->where('layanan_id', $id)
+            ->count();
+
+        $jumlahHapus = DB::table('layanan_gambar')
+            ->where('layanan_id', $id)
+            ->whereIn('gambar_id', $hapusIds)
+            ->count();
+
+        $jumlahBaru = count($request->file('gambar', []));
+
+        if ($jumlahLama - $jumlahHapus + $jumlahBaru > self::MAX_GAMBAR) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'gambar' => 'Total gambar maksimal ' . self::MAX_GAMBAR
+                        . ' per layanan. Hapus gambar lama terlebih dahulu.',
+                ]);
+        }
 
         DB::table('layanan')
             ->where('layanan_id', $id)
@@ -144,12 +195,16 @@ class LayananController extends Controller
                 'updated_at' => now(),
             ]);
 
+        // Hapus gambar lama yang dicentang, lalu tambahkan yang baru
+        $this->hapusGambarTerpilih((int) $id, $hapusIds);
+        $this->simpanGambar($request, (int) $id);
+
         return redirect()
             ->route('admin.layanan.index')
             ->with('success', 'Data layanan berhasil diperbarui.');
     }
 
-    // DELETE: Menghapus layanan
+    // DELETE: Menghapus layanan + file gambarnya
     public function destroy(string $id): RedirectResponse
     {
         $dataLayanan = DB::table('layanan')
@@ -158,13 +213,60 @@ class LayananController extends Controller
 
         abort_if(!$dataLayanan, 404);
 
+        // Ambil path dulu, karena baris layanan_gambar ikut terhapus (cascade)
+        $paths = DB::table('layanan_gambar')
+            ->where('layanan_id', $id)
+            ->pluck('path')
+            ->all();
+
         DB::table('layanan')
             ->where('layanan_id', $id)
             ->delete();
 
+        Storage::disk('public')->delete($paths);
+
         return redirect()
             ->route('admin.layanan.index')
             ->with('success', 'Data layanan berhasil dihapus.');
+    }
+
+    // Simpan banyak file: 1 file = 1 baris di layanan_gambar
+    private function simpanGambar(Request $request, int $layananId): void
+    {
+        if (!$request->hasFile('gambar')) {
+            return;
+        }
+
+        foreach ($request->file('gambar') as $file) {
+            // File fisik ke storage, hanya path-nya ke database
+            $path = $file->store('layanan', 'public');
+
+            DB::table('layanan_gambar')->insert([
+                'layanan_id' => $layananId,
+                'path' => $path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+
+    // Hapus gambar yang dicentang di form edit (file + barisnya)
+    private function hapusGambarTerpilih(int $layananId, array $gambarIds): void
+    {
+        if (empty($gambarIds)) {
+            return;
+        }
+
+        $rows = DB::table('layanan_gambar')
+            ->where('layanan_id', $layananId)
+            ->whereIn('gambar_id', $gambarIds)
+            ->get();
+
+        Storage::disk('public')->delete($rows->pluck('path')->all());
+
+        DB::table('layanan_gambar')
+            ->whereIn('gambar_id', $rows->pluck('gambar_id'))
+            ->delete();
     }
 
     // Validation Rules
@@ -202,6 +304,24 @@ class LayananController extends Controller
                 'required',
                 'in:aktif,nonaktif',
             ],
+            // Multiple upload: rule untuk array-nya, lalu rule untuk tiap file
+            'gambar' => [
+                'nullable',
+                'array',
+                'max:' . self::MAX_GAMBAR,
+            ],
+            'gambar.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+            'hapus_gambar' => [
+                'nullable',
+                'array',
+            ],
+            'hapus_gambar.*' => [
+                'integer',
+            ],
         ];
     }
 
@@ -225,6 +345,10 @@ class LayananController extends Controller
             'harga.max' => 'Harga terlalu besar.',
             'status.required' => 'Status layanan wajib dipilih.',
             'status.in' => 'Status hanya boleh Aktif atau Nonaktif.',
+            'gambar.max' => 'Maksimal ' . self::MAX_GAMBAR . ' gambar per layanan.',
+            'gambar.*.image' => 'Setiap file harus berupa gambar.',
+            'gambar.*.mimes' => 'Gambar harus berformat JPG, PNG, atau WEBP.',
+            'gambar.*.max' => 'Ukuran tiap gambar maksimal 2 MB.',
         ];
     }
 }

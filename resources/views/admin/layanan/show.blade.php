@@ -55,6 +55,24 @@
                 <dd>{{ $dataLayanan->deskripsi ?: 'Belum ada deskripsi.' }}</dd>
             </div>
 
+            <div style="grid-column:1/-1">
+                <dt>Gambar</dt>
+                <dd>
+                    @if ($dataGambar->isEmpty())
+                        Belum ada gambar.
+                    @else
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                            @foreach ($dataGambar as $gambar)
+                                <a href="{{ asset('storage/' . $gambar->path) }}" target="_blank" rel="noopener">
+                                    <img src="{{ asset('storage/' . $gambar->path) }}" alt="Gambar {{ $dataLayanan->nama_layanan }}"
+                                        style="width: 140px; height: 140px; object-fit: cover; border-radius: 8px;">
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </dd>
+            </div>
+
         </dl>
     </div>
 

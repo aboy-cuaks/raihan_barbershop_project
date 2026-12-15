@@ -78,6 +78,7 @@
 
                     <thead>
                         <tr>
+                            <th>Gambar</th>
                             <th>Nama Layanan</th>
                             <th>Kategori</th>
                             <th>Durasi</th>
@@ -89,7 +90,27 @@
 
                     <tbody>
                         @foreach ($dataLayanan as $item)
+                            @php
+                                $gambarItem = $dataGambar[$item->layanan_id] ?? collect();
+                            @endphp
+
                             <tr>
+                                <td>
+                                    @if ($gambarItem->isNotEmpty())
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <img src="{{ asset('storage/' . $gambarItem->first()->path) }}"
+                                                alt="{{ $item->nama_layanan }}"
+                                                style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+
+                                            @if ($gambarItem->count() > 1)
+                                                <small>+{{ $gambarItem->count() - 1 }}</small>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <span class="muted-cell">-</span>
+                                    @endif
+                                </td>
+
                                 <td>
                                     <strong>{{ $item->nama_layanan }}</strong>
                                     <div class="muted-cell">

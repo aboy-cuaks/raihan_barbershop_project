@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
@@ -35,7 +34,14 @@ class HomeController extends Controller
             ->orderBy('l.nama_layanan')
             ->get();
 
-        return view('guest.services', compact('dataLayanan'));
+        // Semua gambar layanan yang tampil, dikelompokkan per layanan
+        $dataGambar = DB::table('layanan_gambar')
+            ->whereIn('layanan_id', $dataLayanan->pluck('layanan_id'))
+            ->orderBy('gambar_id')
+            ->get()
+            ->groupBy('layanan_id');
+
+        return view('guest.services', compact('dataLayanan', 'dataGambar'));
     }
 
     public function portfolio(): View
