@@ -40,10 +40,9 @@
 
             <form action="{{ route('admin.layanan.index') }}" method="GET" class="table-search">
 
-                <input type="search" name="search" value="{{ $search }}"
-                    placeholder="Cari nama, deskripsi, atau kategori...">
+                <input type="search" name="search" value="{{ $search }}" placeholder="Cari layanan atau kategori...">
 
-                <select name="status" class="form-control">
+                <select name="status">
                     <option value="">Semua Status</option>
                     <option value="aktif" @selected($status === 'aktif')>
                         Aktif
