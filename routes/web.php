@@ -3,13 +3,14 @@
 use App\Http\Controllers\BarberController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\LayananController;
-use App\Http\Controllers\PelangganController;
-use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\KategoriLayananController;
+use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // GUEST: Home
@@ -69,6 +70,15 @@ Route::get('/reset-password/{token}', [PasswordResetController::class, 'showRese
 
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])
     ->name('password.update');
+
+// PROFIL (semua user yang sudah login)
+Route::middleware('checkislogin')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+        ->name('profile.photo');
+});
 
 // ADMIN (hanya role Admin)
 Route::redirect('/dashboard', '/admin')
