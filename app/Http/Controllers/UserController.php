@@ -1,14 +1,14 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use App\Notifications\WelcomeUser;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -27,16 +27,25 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['Admin', 'Pelanggan'])],
+            'role'     => ['required', Rule::in(['Admin', 'Pelanggan'])],
+            'photo'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
 
+        // Yang masuk database hanya path teks, bukan file-nya
+        unset($validated['photo']);
+
+        if ($request->hasFile('photo')) {
+            $validated['photo'] = $request->file('photo')
+                ->store('profile-photos', 'public');
+        }
+
         $user = User::create($validated);
-        $user->notify(new WelcomeUser());   
+        $user->notify(new WelcomeUser());
 
         return redirect()
             ->route('admin.user.index')
@@ -53,21 +62,42 @@ class UserController extends Controller
         User $user
     ): RedirectResponse {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['Admin', 'Pelanggan'])],
+            'role'     => ['required', Rule::in(['Admin', 'Pelanggan'])],
+            'photo'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         if ($request->filled('password')) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
+        }
+
+        // Buang objek file dari data validasi, kolom photo diisi manual
+        unset($validated['photo']);
+
+        if ($request->hasFile('photo')) {
+            // Simpan file baru dulu, baru hapus file lama
+            $newPath = $request->file('photo')->store('profile-photos', 'public');
+
+            if ($user->photo) {
+                Storage::disk('public')->delete($user->photo);
+            }
+
+            $validated['photo'] = $newPath;
+        } elseif ($request->boolean('remove_photo')) {
+            if ($user->photo) {
+                Storage::disk('public')->delete($user->photo);
+            }
+
+            $validated['photo'] = null;
         }
 
         $user->update($validated);
@@ -80,7 +110,13 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         try {
+            $photo = $user->photo;
+
             $user->delete();
+
+            if ($photo) {
+                Storage::disk('public')->delete($photo);
+            }
 
             return redirect()
                 ->route('admin.user.index')

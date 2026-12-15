@@ -44,6 +44,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th>Foto</th>
                             <th>Nama</th>
                             <th>Email</th>
                             <th>Role</th>
@@ -54,6 +55,14 @@
                     <tbody>
                         @foreach ($users as $user)
                             <tr>
+                                <td>
+                                    @if ($user->photo_url)
+                                        <img src="{{ $user->photo_url }}" alt="Foto {{ $user->name }}"
+                                            style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                    @else
+                                        <span class="avatar avatar-small">{{ $user->initials }}</span>
+                                    @endif
+                                </td>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
                                 <td>{{ $user->role }}</td>

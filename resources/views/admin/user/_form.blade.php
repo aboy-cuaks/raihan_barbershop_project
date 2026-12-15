@@ -12,12 +12,14 @@
 <div class="card form-card">
     @if (isset($user))
         <form action="{{ route('admin.user.update', $user->id) }}"
-            method="POST">
+            method="POST"
+            enctype="multipart/form-data">
             @csrf
             @method('PUT')
     @else
         <form action="{{ route('admin.user.store') }}"
-            method="POST">
+            method="POST"
+            enctype="multipart/form-data">
             @csrf
     @endif
 
@@ -128,6 +130,44 @@
                     @endunless
                 >
             </div>
+
+            {{-- UPLOAD SINGLE FILE: FOTO PROFIL --}}
+            <div class="field">
+                <label for="photo">Foto Profil</label>
+
+                <div id="photoPreviewWrap"
+                    style="margin-bottom: 10px; {{ isset($user) && $user->photo_url ? '' : 'display: none;' }}">
+                    <img
+                        id="photoPreview"
+                        src="{{ isset($user) && $user->photo_url ? $user->photo_url : '' }}"
+                        alt="Preview foto"
+                        style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block;"
+                    >
+                </div>
+
+                <input
+                    class="form-control"
+                    type="file"
+                    id="photo"
+                    name="photo"
+                    accept="image/png,image/jpeg,image/webp"
+                >
+
+                <small style="display: block; margin-top: 6px;">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</small>
+
+                @error('photo')
+                    <small class="field-error">{{ $message }}</small>
+                @enderror
+
+                @if (isset($user) && $user->photo)
+                    <div style="margin-top: 8px;">
+                        <label style="font-weight: normal;">
+                            <input type="checkbox" name="remove_photo" value="1">
+                            Hapus foto saat ini
+                        </label>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="form-actions">
@@ -140,3 +180,19 @@
         </div>
     </form>
 </div>
+
+<script>
+    // Preview foto langsung sebelum disimpan
+    document.getElementById('photo').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('photoPreview');
+        const wrap = document.getElementById('photoPreviewWrap');
+
+        if (!file) {
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        wrap.style.display = 'block';
+    });
+</script>
