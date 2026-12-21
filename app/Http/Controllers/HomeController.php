@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\Barber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -8,12 +9,25 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view('guest.index');
-    }
+        // Daftar harga: layanan aktif (maksimal 12)
+        $daftarLayanan = DB::table('layanan')
+            ->where('status', 'aktif')
+            ->orderBy('nama_layanan')
+            ->limit(12)
+            ->get();
 
-    public function about(): View
-    {
-        return view('guest.about');
+        // Barber aktif (Eloquent)
+        $dataBarber = Barber::where('status', 'aktif')
+            ->orderBy('nama')
+            ->get();
+
+        // Galeri: 5 gambar layanan terbaru hasil Multiple Upload
+        $galeri = DB::table('layanan_gambar')
+            ->latest('gambar_id')
+            ->limit(5)
+            ->pluck('path');
+
+        return view('guest.index', compact('daftarLayanan', 'dataBarber', 'galeri'));
     }
 
     public function services(): View
@@ -44,28 +58,8 @@ class HomeController extends Controller
         return view('guest.services', compact('dataLayanan', 'dataGambar'));
     }
 
-    public function portfolio(): View
-    {
-        return view('guest.portfolio');
-    }
-
-    public function blog(): View
-    {
-        return view('guest.blog');
-    }
-
-    public function blogDetails(): View
-    {
-        return view('guest.blog_details');
-    }
-
     public function contact(): View
     {
         return view('guest.contact');
-    }
-
-    public function elements(): View
-    {
-        return view('guest.elements');
     }
 }
