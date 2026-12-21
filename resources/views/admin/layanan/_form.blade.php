@@ -130,7 +130,7 @@
                 @enderror
             </div>
 
-            {{-- UPLOAD MULTIPLE FILE: GAMBAR LAYANAN --}}
+            {{-- gambar layanan --}}
             <div class="field" style="grid-column:1/-1">
                 <label for="gambar">Gambar Layanan</label>
 

@@ -131,7 +131,7 @@
                 >
             </div>
 
-            {{-- UPLOAD SINGLE FILE: FOTO PROFIL --}}
+            {{-- ganti profil --}}
             <div class="field">
                 <label for="photo">Foto Profil</label>
 
