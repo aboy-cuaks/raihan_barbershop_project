@@ -13,70 +13,55 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// GUEST: Home
+// GUEST: halaman publik
 Route::get('/', [HomeController::class, 'index'])
     ->name('guest.home');
 
-Route::get('/about', [HomeController::class, 'about'])
-    ->name('guest.about');
-
-Route::get('/services', [HomeController::class, 'services'])
+Route::get('/layanan', [HomeController::class, 'services'])
     ->name('guest.services');
 
-Route::get('/portfolio', [HomeController::class, 'portfolio'])
-    ->name('guest.portfolio');
-
-Route::get('/blog', [HomeController::class, 'blog'])
-    ->name('guest.blog');
-
-Route::get('/blog-details', [HomeController::class, 'blogDetails'])
-    ->name('guest.blog-details');
-
-Route::get('/contact', [HomeController::class, 'contact'])
+Route::get('/kontak', [HomeController::class, 'contact'])
     ->name('guest.contact');
 
-Route::get('/elements', [HomeController::class, 'elements'])
-    ->name('guest.elements');
-
-Route::post('/contact/send', [QuestionController::class, 'store'])
+Route::post('/kontak/kirim', [QuestionController::class, 'store'])
     ->name('question.store');
 
-// LOGIN, REGISTER, LOGOUT
-Route::get('/auth', [LoginController::class, 'index'])
+// MASUK, DAFTAR, KELUAR
+Route::get('/masuk', [LoginController::class, 'index'])
     ->name('guest.auth');
 
-Route::post('/auth', [LoginController::class, 'authenticate'])
+Route::post('/masuk', [LoginController::class, 'authenticate'])
     ->name('guest.login');
 
-Route::view('/register', 'guest.register')
+Route::view('/daftar', 'guest.register')
     ->name('guest.register');
 
-Route::post('/register', [LoginController::class, 'register'])
+Route::post('/daftar', [LoginController::class, 'register'])
     ->name('guest.register.store');
 
-Route::post('/logout', [LoginController::class, 'logout'])
+Route::post('/keluar', [LoginController::class, 'logout'])
     ->middleware('checkislogin')
     ->name('guest.logout');
 
 // LUPA PASSWORD
-Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+Route::get('/lupa-password', [PasswordResetController::class, 'showLinkRequestForm'])
     ->name('password.request');
 
-Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+Route::post('/lupa-password', [PasswordResetController::class, 'sendResetLink'])
     ->name('password.email');
 
-Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+Route::get('/atur-ulang-password/{token}', [PasswordResetController::class, 'showResetForm'])
     ->name('password.reset');
 
-Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+Route::post('/atur-ulang-password', [PasswordResetController::class, 'reset'])
     ->name('password.update');
 
 // PROFIL (semua user yang sudah login)
 Route::middleware('checkislogin')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])
+    Route::get('/profil', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
-    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+    Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])
         ->name('profile.photo');
 });
 
