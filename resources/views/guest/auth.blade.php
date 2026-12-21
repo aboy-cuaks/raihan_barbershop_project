@@ -1,67 +1,44 @@
-@extends('guest.layouts.app')
+@extends('guest.layouts.main')
 
-@section('title', 'Login')
+@section('title', 'Masuk')
 
 @section('content')
-    <section class="contact-form-area section-padding30">
-        <div class="container" style="max-width: 600px; margin-top: 60px;">
-            <div class="section-tittle text-center mb-40">
-                <span>FM Barbershop</span>
-                <h2>Login</h2>
-                <p>Masukkan email dan password Anda.</p>
+
+    <x-guest.judul-halaman judul="Masuk" deskripsi="Masukkan email dan password akun Anda." />
+
+    <section class="seksi">
+        <div class="wadah halaman-form">
+            <div class="kotak">
+                <x-guest.notifikasi />
+
+                <form action="{{ route('guest.login') }}" method="POST">
+                    @csrf
+
+                    <div class="kolom">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required>
+                    </div>
+
+                    <div class="kolom">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+
+                    <button type="submit" class="tombol tombol-emas tombol-penuh">Masuk</button>
+                </form>
+
+                <div class="pemisah"><span>atau</span></div>
+
+                <a href="{{ route('redirect.google') }}" class="tombol tombol-gelap tombol-penuh">
+                    Masuk dengan Google
+                </a>
+
+                <div class="tautan-bawah">
+                    <a href="{{ route('password.request') }}">Lupa password?</a>
+                    <span>Belum punya akun? <a href="{{ route('guest.register') }}">Daftar</a></span>
+                </div>
             </div>
-
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
-            @endif
-
-            <form action="{{ route('guest.login') }}" method="POST">
-                @csrf
-
-                <div class="form-group mb-3">
-                    <label for="email">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" required>
-                </div>
-
-                <div class="form-group mb-3">
-                    <label for="password">Password</label>
-                    <input type="password" class="form-control" id="password" name="password" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Login
-                </button>
-
-                <a href="{{ route('guest.register') }}" class="btn btn-secondary">
-                    Register
-                </a>
-
-                <h1></h1>
-                {{-- Login Google --}}
-                <a href="{{ route('redirect.google') }}" class="btn btn-secondary w-100 d-block mt-3">
-                    Login with Google
-                </a>
-
-                <div class="mt-3">
-                    <a href="{{ route('password.request') }}" style="color: #d19f68;">Lupa password?</a>
-                </div>
-            </form>
         </div>
     </section>
+
 @endsection
